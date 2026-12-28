@@ -1,0 +1,195 @@
+{
+  "format_version": "1.0",
+  "units": [
+    "ratio",
+    "count",
+    "objects",
+    "objects/h",
+    "s",
+    "min",
+    "h",
+    "kg"
+  ],
+  "fields": {
+    "object_mass_kg": {
+      "block": "station",
+      "unit": "kg",
+      "above": 0
+    },
+    "shifts_per_day": {
+      "block": "station",
+      "unit": "count",
+      "minimum": 1,
+      "whole": true
+    },
+    "shift_hours": {
+      "block": "station",
+      "unit": "h",
+      "above": 0
+    },
+    "buffer_capacity": {
+      "block": "station",
+      "unit": "objects",
+      "minimum": 0,
+      "whole": true
+    },
+    "cart_capacity": {
+      "block": "station",
+      "unit": "objects",
+      "minimum": 1,
+      "whole": true
+    },
+    "cart_swap_s": {
+      "block": "station",
+      "unit": "s",
+      "minimum": 0
+    },
+    "human_s_per_object": {
+      "block": "station",
+      "unit": "s",
+      "minimum": 0
+    },
+    "retries_before_help": {
+      "block": "station",
+      "unit": "count",
+      "minimum": 0,
+      "whole": true
+    },
+    "intervention_min": {
+      "block": "station",
+      "unit": "min",
+      "minimum": 0
+    },
+    "arrival_profile": {
+      "block": "station",
+      "unit": "objects/h"
+    },
+    "robot_payload_kg": {
+      "block": "robot",
+      "unit": "kg",
+      "above": 0
+    },
+    "battery_autonomy_min": {
+      "block": "robot",
+      "unit": "min",
+      "above": 0
+    },
+    "recharge_min": {
+      "block": "robot",
+      "unit": "min",
+      "minimum": 0
+    },
+    "cycle_time_mean_s": {
+      "block": "robot",
+      "unit": "s",
+      "above": 0
+    },
+    "cycle_time_sd_s": {
+      "block": "robot",
+      "unit": "s",
+      "minimum": 0
+    },
+    "pick_success_rate": {
+      "block": "robot",
+      "unit": "ratio",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "mtbf_hours": {
+      "block": "robot",
+      "unit": "h",
+      "above": 0
+    },
+    "repair_min": {
+      "block": "robot",
+      "unit": "min",
+      "minimum": 0
+    },
+    "days": {
+      "block": "pilot",
+      "unit": "count",
+      "minimum": 1,
+      "whole": true
+    }
+  },
+  "metrics": {
+    "objects_arrived": {
+      "definition": "Objects arrived during the shift",
+      "unit": "objects",
+      "over_day_or_pilot": "sum",
+      "decimals": 0
+    },
+    "robot_objects": {
+      "definition": "Objects taken successfully by the robot",
+      "unit": "objects",
+      "over_day_or_pilot": "sum",
+      "decimals": 0
+    },
+    "human_objects": {
+      "definition": "Objects handled by a person: after the retries, buffer overflow, objects still waiting at shift end",
+      "unit": "objects",
+      "over_day_or_pilot": "sum",
+      "decimals": 0
+    },
+    "robot_share": {
+      "definition": "robot_objects / objects_arrived",
+      "unit": "ratio",
+      "over_day_or_pilot": "recomputed from the sums",
+      "decimals": 3
+    },
+    "robot_per_hour": {
+      "definition": "robot_objects / shift_hours",
+      "unit": "objects/h",
+      "over_day_or_pilot": "recomputed from the sums",
+      "decimals": 1
+    },
+    "target_per_hour": {
+      "definition": "Mean arrivals per hour over the shift, from the arrival profile",
+      "unit": "objects/h",
+      "over_day_or_pilot": "recomputed from the sums",
+      "decimals": 1
+    },
+    "interventions": {
+      "definition": "Calls for help; a breakdown counts as one",
+      "unit": "count",
+      "over_day_or_pilot": "sum",
+      "decimals": 0
+    },
+    "breakdowns": {
+      "definition": "Breakdowns",
+      "unit": "count",
+      "over_day_or_pilot": "sum",
+      "decimals": 0
+    },
+    "recharges": {
+      "definition": "Stops to recharge or swap the battery",
+      "unit": "count",
+      "over_day_or_pilot": "sum",
+      "decimals": 0
+    },
+    "cart_swaps": {
+      "definition": "Output cart swaps",
+      "unit": "count",
+      "over_day_or_pilot": "sum",
+      "decimals": 0
+    },
+    "conveyor_stops": {
+      "definition": "Times the buffer became full",
+      "unit": "count",
+      "over_day_or_pilot": "sum",
+      "decimals": 0
+    },
+    "human_minutes": {
+      "definition": "Human time: retries, repairs, cart swaps, overflow",
+      "unit": "min",
+      "over_day_or_pilot": "sum",
+      "decimals": 1
+    },
+    "payload_margin_kg": {
+      "definition": "Robot payload minus the heaviest object (object_mass_kg.max)",
+      "unit": "kg",
+      "over_day_or_pilot": "constant",
+      "decimals": 2
+    }
+  }
+}

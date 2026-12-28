@@ -1,0 +1,5887 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Open pilot case",
+  "description": "The shape of a case file. Rules that link several fields are checked by validate.py.",
+  "type": "object",
+  "required": [
+    "format_version",
+    "case_id",
+    "revision",
+    "name",
+    "station",
+    "robot",
+    "pilot"
+  ],
+  "properties": {
+    "format_version": {
+      "const": "1.0"
+    },
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "integer"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "station": {
+      "type": "object",
+      "required": [
+        "task_family",
+        "object_type",
+        "object_mass_kg",
+        "shifts_per_day",
+        "shift_hours",
+        "buffer_capacity",
+        "cart_capacity",
+        "cart_swap_s",
+        "human_s_per_object",
+        "retries_before_help",
+        "intervention_min",
+        "arrival_profile"
+      ],
+      "properties": {
+        "task_family": {
+          "enum": [
+            "conveyor_unloading"
+          ]
+        },
+        "object_type": {
+          "enum": [
+            "tote",
+            "carton"
+          ]
+        },
+        "object_mass_kg": {
+          "type": "object",
+          "required": [
+            "unit",
+            "group",
+            "min",
+            "max"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "kg"
+            },
+            "group": {
+              "enum": [
+                "needs_sheet",
+                "assumed",
+                "not_published"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "low": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "high": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "assumed_by": {
+              "type": "string",
+              "minLength": 1
+            },
+            "assumption": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/assumption"
+                },
+                {
+                  "properties": {
+                    "value": {
+                      "exclusiveMinimum": 0
+                    },
+                    "low": {
+                      "exclusiveMinimum": 0
+                    },
+                    "high": {
+                      "exclusiveMinimum": 0
+                    }
+                  }
+                }
+              ]
+            },
+            "min": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "max": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "assumed"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "low",
+                  "high",
+                  "assumed_by"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "needs_sheet"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "not_published"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "assumption"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "low"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "high"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "assumed_by"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "assumed"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "assumption"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "not_published"
+                    ]
+                  }
+                }
+              }
+            }
+          ],
+          "additionalProperties": false
+        },
+        "shifts_per_day": {
+          "type": "object",
+          "required": [
+            "unit",
+            "group"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "unit": {
+              "const": "count"
+            },
+            "group": {
+              "enum": [
+                "needs_sheet",
+                "assumed",
+                "not_published"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "low": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "high": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "assumed_by": {
+              "type": "string",
+              "minLength": 1
+            },
+            "assumption": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/assumption"
+                },
+                {
+                  "properties": {
+                    "value": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "low": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "high": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "assumed"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "low",
+                  "high",
+                  "assumed_by"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "needs_sheet"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "not_published"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "assumption"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "low"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "high"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "assumed_by"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "assumed"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "assumption"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "not_published"
+                    ]
+                  }
+                }
+              }
+            }
+          ],
+          "additionalProperties": false
+        },
+        "shift_hours": {
+          "type": "object",
+          "required": [
+            "unit",
+            "group"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "h"
+            },
+            "group": {
+              "enum": [
+                "needs_sheet",
+                "assumed"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "low": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "high": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "assumed_by": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "assumed"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "low",
+                  "high",
+                  "assumed_by"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "needs_sheet"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "not_published"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "assumption"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "low"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "high"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "assumed_by"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "const": "assumed"
+                  }
+                }
+              }
+            }
+          ],
+          "additionalProperties": false
+        },
+        "buffer_capacity": {
+          "type": "object",
+          "required": [
+            "unit",
+            "group"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "unit": {
+              "const": "objects"
+            },
+            "group": {
+              "enum": [
+                "needs_sheet",
+                "assumed",
+                "not_published"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "low": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "high": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "assumed_by": {
+              "type": "string",
+              "minLength": 1
+            },
+            "assumption": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/assumption"
+                },
+                {
+                  "properties": {
+                    "value": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "low": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "high": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "assumed"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "low",
+                  "high",
+                  "assumed_by"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "needs_sheet"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "not_published"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "assumption"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "low"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "high"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "assumed_by"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "assumed"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "assumption"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "not_published"
+                    ]
+                  }
+                }
+              }
+            }
+          ],
+          "additionalProperties": false
+        },
+        "cart_capacity": {
+          "type": "object",
+          "required": [
+            "unit",
+            "group"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "unit": {
+              "const": "objects"
+            },
+            "group": {
+              "enum": [
+                "needs_sheet",
+                "assumed",
+                "not_published"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "low": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "high": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "assumed_by": {
+              "type": "string",
+              "minLength": 1
+            },
+            "assumption": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/assumption"
+                },
+                {
+                  "properties": {
+                    "value": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "low": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "high": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "assumed"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "low",
+                  "high",
+                  "assumed_by"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "needs_sheet"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "not_published"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "assumption"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "low"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "high"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "assumed_by"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "assumed"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "assumption"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "not_published"
+                    ]
+                  }
+                }
+              }
+            }
+          ],
+          "additionalProperties": false
+        },
+        "cart_swap_s": {
+          "type": "object",
+          "required": [
+            "unit",
+            "group"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "unit": {
+              "const": "s"
+            },
+            "group": {
+              "enum": [
+                "needs_sheet",
+                "assumed",
+                "not_published"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "low": {
+              "type": "number",
+              "minimum": 0
+            },
+            "high": {
+              "type": "number",
+              "minimum": 0
+            },
+            "assumed_by": {
+              "type": "string",
+              "minLength": 1
+            },
+            "assumption": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/assumption"
+                },
+                {
+                  "properties": {
+                    "value": {
+                      "minimum": 0
+                    },
+                    "low": {
+                      "minimum": 0
+                    },
+                    "high": {
+                      "minimum": 0
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "assumed"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "low",
+                  "high",
+                  "assumed_by"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "needs_sheet"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "not_published"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "assumption"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "low"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "high"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "assumed_by"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "assumed"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "assumption"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "not_published"
+                    ]
+                  }
+                }
+              }
+            }
+          ],
+          "additionalProperties": false
+        },
+        "human_s_per_object": {
+          "type": "object",
+          "required": [
+            "unit",
+            "group"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "unit": {
+              "const": "s"
+            },
+            "group": {
+              "enum": [
+                "needs_sheet",
+                "assumed",
+                "not_published"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "low": {
+              "type": "number",
+              "minimum": 0
+            },
+            "high": {
+              "type": "number",
+              "minimum": 0
+            },
+            "assumed_by": {
+              "type": "string",
+              "minLength": 1
+            },
+            "assumption": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/assumption"
+                },
+                {
+                  "properties": {
+                    "value": {
+                      "minimum": 0
+                    },
+                    "low": {
+                      "minimum": 0
+                    },
+                    "high": {
+                      "minimum": 0
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "assumed"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "low",
+                  "high",
+                  "assumed_by"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "needs_sheet"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "not_published"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "assumption"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "low"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "high"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "assumed_by"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "assumed"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "assumption"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "not_published"
+                    ]
+                  }
+                }
+              }
+            }
+          ],
+          "additionalProperties": false
+        },
+        "retries_before_help": {
+          "type": "object",
+          "required": [
+            "unit",
+            "group"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "unit": {
+              "const": "count"
+            },
+            "group": {
+              "enum": [
+                "needs_sheet",
+                "assumed",
+                "not_published"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "low": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "high": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "assumed_by": {
+              "type": "string",
+              "minLength": 1
+            },
+            "assumption": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/assumption"
+                },
+                {
+                  "properties": {
+                    "value": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "low": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "high": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "assumed"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "low",
+                  "high",
+                  "assumed_by"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "needs_sheet"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "not_published"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "assumption"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "low"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "high"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "assumed_by"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "assumed"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "assumption"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "not_published"
+                    ]
+                  }
+                }
+              }
+            }
+          ],
+          "additionalProperties": false
+        },
+        "intervention_min": {
+          "type": "object",
+          "required": [
+            "unit",
+            "group"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "unit": {
+              "const": "min"
+            },
+            "group": {
+              "enum": [
+                "needs_sheet",
+                "assumed",
+                "not_published"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "low": {
+              "type": "number",
+              "minimum": 0
+            },
+            "high": {
+              "type": "number",
+              "minimum": 0
+            },
+            "assumed_by": {
+              "type": "string",
+              "minLength": 1
+            },
+            "assumption": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/assumption"
+                },
+                {
+                  "properties": {
+                    "value": {
+                      "minimum": 0
+                    },
+                    "low": {
+                      "minimum": 0
+                    },
+                    "high": {
+                      "minimum": 0
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "assumed"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "low",
+                  "high",
+                  "assumed_by"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "needs_sheet"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "not_published"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "assumption"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "low"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "high"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "assumed_by"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "assumed"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "assumption"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "not_published"
+                    ]
+                  }
+                }
+              }
+            }
+          ],
+          "additionalProperties": false
+        },
+        "arrival_profile": {
+          "type": "object",
+          "required": [
+            "unit",
+            "group",
+            "slots"
+          ],
+          "properties": {
+            "unit": {
+              "const": "objects/h"
+            },
+            "group": {
+              "enum": [
+                "needs_sheet",
+                "assumed"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "assumed_by": {
+              "type": "string",
+              "minLength": 1
+            },
+            "slots": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "from_h",
+                  "to_h",
+                  "per_hour"
+                ],
+                "properties": {
+                  "from_h": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "to_h": {
+                    "type": "number"
+                  },
+                  "per_hour": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "assumed"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "assumed_by"
+                ]
+              },
+              "else": {
+                "not": {
+                  "required": [
+                    "assumed_by"
+                  ]
+                }
+              }
+            }
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "robot": {
+      "type": "object",
+      "required": [
+        "robot_id",
+        "variant",
+        "robot_payload_kg",
+        "battery_autonomy_min",
+        "recharge_min",
+        "cycle_time_mean_s",
+        "cycle_time_sd_s",
+        "pick_success_rate",
+        "mtbf_hours",
+        "repair_min"
+      ],
+      "properties": {
+        "robot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "variant": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hardware_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_reference": {
+          "type": "object",
+          "required": [
+            "url",
+            "commit"
+          ],
+          "properties": {
+            "url": {
+              "type": "string",
+              "minLength": 1
+            },
+            "commit": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "robot_payload_kg": {
+          "type": "object",
+          "required": [
+            "unit",
+            "group"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "kg"
+            },
+            "group": {
+              "enum": [
+                "needs_sheet",
+                "verified",
+                "manufacturer_claim",
+                "assumed",
+                "not_published"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "ref": {
+              "type": "object",
+              "properties": {
+                "robot_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "variant": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "field": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "dataset_version": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "evidence_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "activity": {
+                  "enum": [
+                    "idle",
+                    "walking",
+                    "handling",
+                    "mixed"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "low": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "high": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "assumed_by": {
+              "type": "string",
+              "minLength": 1
+            },
+            "value_status": {
+              "const": "by_reference"
+            },
+            "assumption": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/assumption"
+                },
+                {
+                  "properties": {
+                    "value": {
+                      "exclusiveMinimum": 0
+                    },
+                    "low": {
+                      "exclusiveMinimum": 0
+                    },
+                    "high": {
+                      "exclusiveMinimum": 0
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "verified"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "ref"
+                ],
+                "properties": {
+                  "ref": {
+                    "required": [
+                      "robot_id",
+                      "variant",
+                      "field",
+                      "dataset_version",
+                      "evidence_id"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "manufacturer_claim"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "ref"
+                ],
+                "properties": {
+                  "ref": {
+                    "required": [
+                      "robot_id",
+                      "variant",
+                      "field",
+                      "dataset_version",
+                      "source_id"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "assumed"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "low",
+                  "high",
+                  "assumed_by"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "needs_sheet"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "not_published"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "assumption"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "value_status"
+                ]
+              },
+              "then": {
+                "not": {
+                  "required": [
+                    "value"
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "verified",
+                      "manufacturer_claim"
+                    ]
+                  }
+                },
+                "required": [
+                  "group"
+                ],
+                "not": {
+                  "required": [
+                    "value_status"
+                  ]
+                }
+              },
+              "then": {
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "low"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "high"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "assumed_by"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "assumed"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "assumption"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "not_published"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "ref"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "value_status"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "verified",
+                      "manufacturer_claim"
+                    ]
+                  }
+                }
+              }
+            }
+          ],
+          "additionalProperties": false
+        },
+        "battery_autonomy_min": {
+          "type": "object",
+          "required": [
+            "unit",
+            "group"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "min"
+            },
+            "group": {
+              "enum": [
+                "needs_sheet",
+                "verified",
+                "manufacturer_claim",
+                "assumed",
+                "not_published"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "ref": {
+              "type": "object",
+              "properties": {
+                "robot_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "variant": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "field": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "dataset_version": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "evidence_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "activity": {
+                  "enum": [
+                    "idle",
+                    "walking",
+                    "handling",
+                    "mixed"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "low": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "high": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "assumed_by": {
+              "type": "string",
+              "minLength": 1
+            },
+            "value_status": {
+              "const": "by_reference"
+            },
+            "assumption": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/assumption"
+                },
+                {
+                  "properties": {
+                    "value": {
+                      "exclusiveMinimum": 0
+                    },
+                    "low": {
+                      "exclusiveMinimum": 0
+                    },
+                    "high": {
+                      "exclusiveMinimum": 0
+                    }
+                  }
+                }
+              ]
+            },
+            "by_activity": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "activity"
+                ],
+                "properties": {
+                  "activity": {
+                    "enum": [
+                      "idle",
+                      "walking",
+                      "handling",
+                      "mixed"
+                    ]
+                  },
+                  "value": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "evidence_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "source_id": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "verified"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "ref"
+                ],
+                "properties": {
+                  "ref": {
+                    "required": [
+                      "robot_id",
+                      "variant",
+                      "field",
+                      "dataset_version",
+                      "activity",
+                      "evidence_id"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "manufacturer_claim"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "ref"
+                ],
+                "properties": {
+                  "ref": {
+                    "required": [
+                      "robot_id",
+                      "variant",
+                      "field",
+                      "dataset_version",
+                      "activity",
+                      "source_id"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "assumed"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "low",
+                  "high",
+                  "assumed_by"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "needs_sheet"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "not_published"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "assumption"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "value_status"
+                ]
+              },
+              "then": {
+                "not": {
+                  "required": [
+                    "value"
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "verified",
+                      "manufacturer_claim"
+                    ]
+                  }
+                },
+                "required": [
+                  "group"
+                ],
+                "not": {
+                  "required": [
+                    "value_status"
+                  ]
+                }
+              },
+              "then": {
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "low"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "high"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "assumed_by"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "assumed"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "assumption"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "not_published"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "ref"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "value_status"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "by_activity"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "verified",
+                      "manufacturer_claim"
+                    ]
+                  }
+                }
+              }
+            }
+          ],
+          "additionalProperties": false
+        },
+        "recharge_min": {
+          "type": "object",
+          "required": [
+            "unit",
+            "group"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "unit": {
+              "const": "min"
+            },
+            "group": {
+              "enum": [
+                "needs_sheet",
+                "verified",
+                "manufacturer_claim",
+                "assumed",
+                "not_published"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "ref": {
+              "type": "object",
+              "properties": {
+                "robot_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "variant": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "field": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "dataset_version": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "evidence_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "activity": {
+                  "enum": [
+                    "idle",
+                    "walking",
+                    "handling",
+                    "mixed"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "low": {
+              "type": "number",
+              "minimum": 0
+            },
+            "high": {
+              "type": "number",
+              "minimum": 0
+            },
+            "assumed_by": {
+              "type": "string",
+              "minLength": 1
+            },
+            "value_status": {
+              "const": "by_reference"
+            },
+            "assumption": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/assumption"
+                },
+                {
+                  "properties": {
+                    "value": {
+                      "minimum": 0
+                    },
+                    "low": {
+                      "minimum": 0
+                    },
+                    "high": {
+                      "minimum": 0
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "verified"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "ref"
+                ],
+                "properties": {
+                  "ref": {
+                    "required": [
+                      "robot_id",
+                      "variant",
+                      "field",
+                      "dataset_version",
+                      "evidence_id"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "manufacturer_claim"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "ref"
+                ],
+                "properties": {
+                  "ref": {
+                    "required": [
+                      "robot_id",
+                      "variant",
+                      "field",
+                      "dataset_version",
+                      "source_id"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "assumed"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "low",
+                  "high",
+                  "assumed_by"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "needs_sheet"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "not_published"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "assumption"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "value_status"
+                ]
+              },
+              "then": {
+                "not": {
+                  "required": [
+                    "value"
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "verified",
+                      "manufacturer_claim"
+                    ]
+                  }
+                },
+                "required": [
+                  "group"
+                ],
+                "not": {
+                  "required": [
+                    "value_status"
+                  ]
+                }
+              },
+              "then": {
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "low"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "high"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "assumed_by"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "assumed"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "assumption"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "not_published"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "ref"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "value_status"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "verified",
+                      "manufacturer_claim"
+                    ]
+                  }
+                }
+              }
+            }
+          ],
+          "additionalProperties": false
+        },
+        "cycle_time_mean_s": {
+          "type": "object",
+          "required": [
+            "unit",
+            "group"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "s"
+            },
+            "group": {
+              "enum": [
+                "needs_sheet",
+                "verified",
+                "manufacturer_claim",
+                "assumed",
+                "not_published"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "ref": {
+              "type": "object",
+              "properties": {
+                "robot_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "variant": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "field": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "dataset_version": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "evidence_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "activity": {
+                  "enum": [
+                    "idle",
+                    "walking",
+                    "handling",
+                    "mixed"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "low": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "high": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "assumed_by": {
+              "type": "string",
+              "minLength": 1
+            },
+            "value_status": {
+              "const": "by_reference"
+            },
+            "assumption": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/assumption"
+                },
+                {
+                  "properties": {
+                    "value": {
+                      "exclusiveMinimum": 0
+                    },
+                    "low": {
+                      "exclusiveMinimum": 0
+                    },
+                    "high": {
+                      "exclusiveMinimum": 0
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "verified"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "ref"
+                ],
+                "properties": {
+                  "ref": {
+                    "required": [
+                      "robot_id",
+                      "variant",
+                      "field",
+                      "dataset_version",
+                      "evidence_id"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "manufacturer_claim"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "ref"
+                ],
+                "properties": {
+                  "ref": {
+                    "required": [
+                      "robot_id",
+                      "variant",
+                      "field",
+                      "dataset_version",
+                      "source_id"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "assumed"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "low",
+                  "high",
+                  "assumed_by"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "needs_sheet"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "not_published"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "assumption"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "value_status"
+                ]
+              },
+              "then": {
+                "not": {
+                  "required": [
+                    "value"
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "verified",
+                      "manufacturer_claim"
+                    ]
+                  }
+                },
+                "required": [
+                  "group"
+                ],
+                "not": {
+                  "required": [
+                    "value_status"
+                  ]
+                }
+              },
+              "then": {
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "low"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "high"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "assumed_by"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "assumed"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "assumption"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "not_published"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "ref"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "value_status"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "verified",
+                      "manufacturer_claim"
+                    ]
+                  }
+                }
+              }
+            }
+          ],
+          "additionalProperties": false
+        },
+        "cycle_time_sd_s": {
+          "type": "object",
+          "required": [
+            "unit",
+            "group"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "unit": {
+              "const": "s"
+            },
+            "group": {
+              "enum": [
+                "needs_sheet",
+                "verified",
+                "manufacturer_claim",
+                "assumed",
+                "not_published"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "ref": {
+              "type": "object",
+              "properties": {
+                "robot_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "variant": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "field": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "dataset_version": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "evidence_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "activity": {
+                  "enum": [
+                    "idle",
+                    "walking",
+                    "handling",
+                    "mixed"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "low": {
+              "type": "number",
+              "minimum": 0
+            },
+            "high": {
+              "type": "number",
+              "minimum": 0
+            },
+            "assumed_by": {
+              "type": "string",
+              "minLength": 1
+            },
+            "value_status": {
+              "const": "by_reference"
+            },
+            "assumption": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/assumption"
+                },
+                {
+                  "properties": {
+                    "value": {
+                      "minimum": 0
+                    },
+                    "low": {
+                      "minimum": 0
+                    },
+                    "high": {
+                      "minimum": 0
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "verified"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "ref"
+                ],
+                "properties": {
+                  "ref": {
+                    "required": [
+                      "robot_id",
+                      "variant",
+                      "field",
+                      "dataset_version",
+                      "evidence_id"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "manufacturer_claim"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "ref"
+                ],
+                "properties": {
+                  "ref": {
+                    "required": [
+                      "robot_id",
+                      "variant",
+                      "field",
+                      "dataset_version",
+                      "source_id"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "assumed"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "low",
+                  "high",
+                  "assumed_by"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "needs_sheet"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "not_published"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "assumption"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "value_status"
+                ]
+              },
+              "then": {
+                "not": {
+                  "required": [
+                    "value"
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "verified",
+                      "manufacturer_claim"
+                    ]
+                  }
+                },
+                "required": [
+                  "group"
+                ],
+                "not": {
+                  "required": [
+                    "value_status"
+                  ]
+                }
+              },
+              "then": {
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "low"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "high"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "assumed_by"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "assumed"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "assumption"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "not_published"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "ref"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "value_status"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "verified",
+                      "manufacturer_claim"
+                    ]
+                  }
+                }
+              }
+            }
+          ],
+          "additionalProperties": false
+        },
+        "pick_success_rate": {
+          "type": "object",
+          "required": [
+            "unit",
+            "group"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            },
+            "unit": {
+              "const": "ratio"
+            },
+            "group": {
+              "enum": [
+                "needs_sheet",
+                "verified",
+                "manufacturer_claim",
+                "assumed",
+                "not_published"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "ref": {
+              "type": "object",
+              "properties": {
+                "robot_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "variant": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "field": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "dataset_version": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "evidence_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "activity": {
+                  "enum": [
+                    "idle",
+                    "walking",
+                    "handling",
+                    "mixed"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "low": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "high": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "assumed_by": {
+              "type": "string",
+              "minLength": 1
+            },
+            "value_status": {
+              "const": "by_reference"
+            },
+            "assumption": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/assumption"
+                },
+                {
+                  "properties": {
+                    "value": {
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "low": {
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "high": {
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "verified"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "ref"
+                ],
+                "properties": {
+                  "ref": {
+                    "required": [
+                      "robot_id",
+                      "variant",
+                      "field",
+                      "dataset_version",
+                      "evidence_id"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "manufacturer_claim"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "ref"
+                ],
+                "properties": {
+                  "ref": {
+                    "required": [
+                      "robot_id",
+                      "variant",
+                      "field",
+                      "dataset_version",
+                      "source_id"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "assumed"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "low",
+                  "high",
+                  "assumed_by"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "needs_sheet"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "not_published"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "assumption"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "value_status"
+                ]
+              },
+              "then": {
+                "not": {
+                  "required": [
+                    "value"
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "verified",
+                      "manufacturer_claim"
+                    ]
+                  }
+                },
+                "required": [
+                  "group"
+                ],
+                "not": {
+                  "required": [
+                    "value_status"
+                  ]
+                }
+              },
+              "then": {
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "low"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "high"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "assumed_by"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "assumed"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "assumption"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "not_published"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "ref"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "value_status"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "verified",
+                      "manufacturer_claim"
+                    ]
+                  }
+                }
+              }
+            }
+          ],
+          "additionalProperties": false
+        },
+        "mtbf_hours": {
+          "type": "object",
+          "required": [
+            "unit",
+            "group"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "h"
+            },
+            "group": {
+              "enum": [
+                "needs_sheet",
+                "verified",
+                "manufacturer_claim",
+                "assumed",
+                "not_published"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "ref": {
+              "type": "object",
+              "properties": {
+                "robot_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "variant": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "field": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "dataset_version": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "evidence_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "activity": {
+                  "enum": [
+                    "idle",
+                    "walking",
+                    "handling",
+                    "mixed"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "low": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "high": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "assumed_by": {
+              "type": "string",
+              "minLength": 1
+            },
+            "value_status": {
+              "const": "by_reference"
+            },
+            "assumption": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/assumption"
+                },
+                {
+                  "properties": {
+                    "value": {
+                      "exclusiveMinimum": 0
+                    },
+                    "low": {
+                      "exclusiveMinimum": 0
+                    },
+                    "high": {
+                      "exclusiveMinimum": 0
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "verified"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "ref"
+                ],
+                "properties": {
+                  "ref": {
+                    "required": [
+                      "robot_id",
+                      "variant",
+                      "field",
+                      "dataset_version",
+                      "evidence_id"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "manufacturer_claim"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "ref"
+                ],
+                "properties": {
+                  "ref": {
+                    "required": [
+                      "robot_id",
+                      "variant",
+                      "field",
+                      "dataset_version",
+                      "source_id"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "assumed"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "low",
+                  "high",
+                  "assumed_by"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "needs_sheet"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "not_published"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "assumption"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "value_status"
+                ]
+              },
+              "then": {
+                "not": {
+                  "required": [
+                    "value"
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "verified",
+                      "manufacturer_claim"
+                    ]
+                  }
+                },
+                "required": [
+                  "group"
+                ],
+                "not": {
+                  "required": [
+                    "value_status"
+                  ]
+                }
+              },
+              "then": {
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "low"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "high"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "assumed_by"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "assumed"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "assumption"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "not_published"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "ref"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "value_status"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "verified",
+                      "manufacturer_claim"
+                    ]
+                  }
+                }
+              }
+            }
+          ],
+          "additionalProperties": false
+        },
+        "repair_min": {
+          "type": "object",
+          "required": [
+            "unit",
+            "group"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "unit": {
+              "const": "min"
+            },
+            "group": {
+              "enum": [
+                "needs_sheet",
+                "verified",
+                "manufacturer_claim",
+                "assumed",
+                "not_published"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "ref": {
+              "type": "object",
+              "properties": {
+                "robot_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "variant": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "field": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "dataset_version": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "evidence_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "activity": {
+                  "enum": [
+                    "idle",
+                    "walking",
+                    "handling",
+                    "mixed"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "low": {
+              "type": "number",
+              "minimum": 0
+            },
+            "high": {
+              "type": "number",
+              "minimum": 0
+            },
+            "assumed_by": {
+              "type": "string",
+              "minLength": 1
+            },
+            "value_status": {
+              "const": "by_reference"
+            },
+            "assumption": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/assumption"
+                },
+                {
+                  "properties": {
+                    "value": {
+                      "minimum": 0
+                    },
+                    "low": {
+                      "minimum": 0
+                    },
+                    "high": {
+                      "minimum": 0
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "verified"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "ref"
+                ],
+                "properties": {
+                  "ref": {
+                    "required": [
+                      "robot_id",
+                      "variant",
+                      "field",
+                      "dataset_version",
+                      "evidence_id"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "manufacturer_claim"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "ref"
+                ],
+                "properties": {
+                  "ref": {
+                    "required": [
+                      "robot_id",
+                      "variant",
+                      "field",
+                      "dataset_version",
+                      "source_id"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "assumed"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "low",
+                  "high",
+                  "assumed_by"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "needs_sheet"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "not_published"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "assumption"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "value_status"
+                ]
+              },
+              "then": {
+                "not": {
+                  "required": [
+                    "value"
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "verified",
+                      "manufacturer_claim"
+                    ]
+                  }
+                },
+                "required": [
+                  "group"
+                ],
+                "not": {
+                  "required": [
+                    "value_status"
+                  ]
+                }
+              },
+              "then": {
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "low"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "high"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "assumed_by"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "assumed"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "assumption"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "not_published"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "ref"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "value_status"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "verified",
+                      "manufacturer_claim"
+                    ]
+                  }
+                }
+              }
+            }
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "pilot": {
+      "type": "object",
+      "required": [
+        "days"
+      ],
+      "properties": {
+        "days": {
+          "type": "object",
+          "required": [
+            "unit",
+            "group"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "unit": {
+              "const": "count"
+            },
+            "group": {
+              "enum": [
+                "needs_sheet",
+                "assumed",
+                "not_published"
+              ]
+            },
+            "note": {
+              "type": "string"
+            },
+            "low": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "high": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "assumed_by": {
+              "type": "string",
+              "minLength": 1
+            },
+            "assumption": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/assumption"
+                },
+                {
+                  "properties": {
+                    "value": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "low": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "high": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "assumed"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "low",
+                  "high",
+                  "assumed_by"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "needs_sheet"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "group": {
+                    "const": "not_published"
+                  }
+                },
+                "required": [
+                  "group"
+                ]
+              },
+              "then": {
+                "required": [
+                  "value",
+                  "assumption"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "low"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "high"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "assumed_by"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "assumed"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "assumption"
+                    ]
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "group": {
+                    "enum": [
+                      "not_published"
+                    ]
+                  }
+                }
+              }
+            }
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "stop_rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "metric",
+          "op",
+          "threshold",
+          "window"
+        ],
+        "properties": {
+          "metric": {
+            "enum": [
+              "objects_arrived",
+              "robot_objects",
+              "human_objects",
+              "robot_share",
+              "robot_per_hour",
+              "target_per_hour",
+              "interventions",
+              "breakdowns",
+              "recharges",
+              "cart_swaps",
+              "conveyor_stops",
+              "human_minutes",
+              "payload_margin_kg"
+            ]
+          },
+          "op": {
+            "enum": [
+              "<",
+              "<=",
+              ">",
+              ">="
+            ]
+          },
+          "threshold": {
+            "type": "number"
+          },
+          "window": {
+            "enum": [
+              "shift",
+              "day",
+              "pilot"
+            ]
+          },
+          "group": {
+            "enum": [
+              "needs_sheet",
+              "assumed"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "variants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "overrides"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "overrides": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": false,
+            "properties": {
+              "object_mass_kg": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "shifts_per_day": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "buffer_capacity": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "cart_capacity": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "cart_swap_s": {
+                "type": "number",
+                "minimum": 0
+              },
+              "human_s_per_object": {
+                "type": "number",
+                "minimum": 0
+              },
+              "retries_before_help": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "intervention_min": {
+                "type": "number",
+                "minimum": 0
+              },
+              "robot_payload_kg": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "battery_autonomy_min": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "recharge_min": {
+                "type": "number",
+                "minimum": 0
+              },
+              "cycle_time_mean_s": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "cycle_time_sd_s": {
+                "type": "number",
+                "minimum": 0
+              },
+              "pick_success_rate": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "mtbf_hours": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "repair_min": {
+                "type": "number",
+                "minimum": 0
+              },
+              "days": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "case_revision",
+          "run",
+          "producer"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "per_shift"
+            ]
+          },
+          {
+            "required": [
+              "summary"
+            ]
+          }
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "forecast",
+              "measured"
+            ]
+          },
+          "case_revision": {
+            "type": "integer"
+          },
+          "run": {
+            "type": "string",
+            "minLength": 1
+          },
+          "hardware_revision": {
+            "type": "string",
+            "minLength": 1
+          },
+          "producer": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "version": {
+                "type": "string"
+              },
+              "site": {
+                "type": "string"
+              },
+              "seed": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": false
+          },
+          "measured_inputs": {
+            "type": "object",
+            "properties": {
+              "object_mass_kg": {
+                "type": "object",
+                "required": [
+                  "unit",
+                  "group",
+                  "value",
+                  "min",
+                  "max"
+                ],
+                "properties": {
+                  "unit": {
+                    "const": "kg"
+                  },
+                  "group": {
+                    "const": "measured"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "min": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "max": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "additionalProperties": false
+              },
+              "shifts_per_day": {
+                "type": "object",
+                "required": [
+                  "unit",
+                  "group",
+                  "value"
+                ],
+                "properties": {
+                  "unit": {
+                    "const": "count"
+                  },
+                  "group": {
+                    "const": "measured"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "additionalProperties": false
+              },
+              "shift_hours": {
+                "type": "object",
+                "required": [
+                  "unit",
+                  "group",
+                  "value"
+                ],
+                "properties": {
+                  "unit": {
+                    "const": "h"
+                  },
+                  "group": {
+                    "const": "measured"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "additionalProperties": false
+              },
+              "buffer_capacity": {
+                "type": "object",
+                "required": [
+                  "unit",
+                  "group",
+                  "value"
+                ],
+                "properties": {
+                  "unit": {
+                    "const": "objects"
+                  },
+                  "group": {
+                    "const": "measured"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              },
+              "cart_capacity": {
+                "type": "object",
+                "required": [
+                  "unit",
+                  "group",
+                  "value"
+                ],
+                "properties": {
+                  "unit": {
+                    "const": "objects"
+                  },
+                  "group": {
+                    "const": "measured"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "additionalProperties": false
+              },
+              "cart_swap_s": {
+                "type": "object",
+                "required": [
+                  "unit",
+                  "group",
+                  "value"
+                ],
+                "properties": {
+                  "unit": {
+                    "const": "s"
+                  },
+                  "group": {
+                    "const": "measured"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              },
+              "human_s_per_object": {
+                "type": "object",
+                "required": [
+                  "unit",
+                  "group",
+                  "value"
+                ],
+                "properties": {
+                  "unit": {
+                    "const": "s"
+                  },
+                  "group": {
+                    "const": "measured"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              },
+              "retries_before_help": {
+                "type": "object",
+                "required": [
+                  "unit",
+                  "group",
+                  "value"
+                ],
+                "properties": {
+                  "unit": {
+                    "const": "count"
+                  },
+                  "group": {
+                    "const": "measured"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              },
+              "intervention_min": {
+                "type": "object",
+                "required": [
+                  "unit",
+                  "group",
+                  "value"
+                ],
+                "properties": {
+                  "unit": {
+                    "const": "min"
+                  },
+                  "group": {
+                    "const": "measured"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              },
+              "arrival_profile": {
+                "type": "object",
+                "required": [
+                  "unit",
+                  "group",
+                  "slots"
+                ],
+                "properties": {
+                  "unit": {
+                    "const": "objects/h"
+                  },
+                  "group": {
+                    "const": "measured"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "slots": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "from_h",
+                        "to_h",
+                        "per_hour"
+                      ],
+                      "properties": {
+                        "from_h": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "to_h": {
+                          "type": "number"
+                        },
+                        "per_hour": {
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "robot_payload_kg": {
+                "type": "object",
+                "required": [
+                  "unit",
+                  "group",
+                  "value"
+                ],
+                "properties": {
+                  "unit": {
+                    "const": "kg"
+                  },
+                  "group": {
+                    "const": "measured"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "additionalProperties": false
+              },
+              "battery_autonomy_min": {
+                "type": "object",
+                "required": [
+                  "unit",
+                  "group",
+                  "value",
+                  "activity"
+                ],
+                "properties": {
+                  "unit": {
+                    "const": "min"
+                  },
+                  "group": {
+                    "const": "measured"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "activity": {
+                    "enum": [
+                      "idle",
+                      "walking",
+                      "handling",
+                      "mixed"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              },
+              "recharge_min": {
+                "type": "object",
+                "required": [
+                  "unit",
+                  "group",
+                  "value"
+                ],
+                "properties": {
+                  "unit": {
+                    "const": "min"
+                  },
+                  "group": {
+                    "const": "measured"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              },
+              "cycle_time_mean_s": {
+                "type": "object",
+                "required": [
+                  "unit",
+                  "group",
+                  "value"
+                ],
+                "properties": {
+                  "unit": {
+                    "const": "s"
+                  },
+                  "group": {
+                    "const": "measured"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "additionalProperties": false
+              },
+              "cycle_time_sd_s": {
+                "type": "object",
+                "required": [
+                  "unit",
+                  "group",
+                  "value"
+                ],
+                "properties": {
+                  "unit": {
+                    "const": "s"
+                  },
+                  "group": {
+                    "const": "measured"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pick_success_rate": {
+                "type": "object",
+                "required": [
+                  "unit",
+                  "group",
+                  "value"
+                ],
+                "properties": {
+                  "unit": {
+                    "const": "ratio"
+                  },
+                  "group": {
+                    "const": "measured"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "additionalProperties": false
+              },
+              "mtbf_hours": {
+                "type": "object",
+                "required": [
+                  "unit",
+                  "group",
+                  "value"
+                ],
+                "properties": {
+                  "unit": {
+                    "const": "h"
+                  },
+                  "group": {
+                    "const": "measured"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "additionalProperties": false
+              },
+              "repair_min": {
+                "type": "object",
+                "required": [
+                  "unit",
+                  "group",
+                  "value"
+                ],
+                "properties": {
+                  "unit": {
+                    "const": "min"
+                  },
+                  "group": {
+                    "const": "measured"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              },
+              "days": {
+                "type": "object",
+                "required": [
+                  "unit",
+                  "group",
+                  "value"
+                ],
+                "properties": {
+                  "unit": {
+                    "const": "count"
+                  },
+                  "group": {
+                    "const": "measured"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "per_shift": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "shift",
+                "metrics"
+              ],
+              "properties": {
+                "shift": {
+                  "type": "integer"
+                },
+                "metrics": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "propertyNames": {
+                    "enum": [
+                      "objects_arrived",
+                      "robot_objects",
+                      "human_objects",
+                      "robot_share",
+                      "robot_per_hour",
+                      "target_per_hour",
+                      "interventions",
+                      "breakdowns",
+                      "recharges",
+                      "cart_swaps",
+                      "conveyor_stops",
+                      "human_minutes",
+                      "payload_margin_kg"
+                    ]
+                  },
+                  "additionalProperties": {
+                    "type": "number"
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "summary": {
+            "type": "object",
+            "required": [
+              "seeds",
+              "shifts_per_seed",
+              "metrics"
+            ],
+            "properties": {
+              "seeds": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "shifts_per_seed": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "metrics": {
+                "type": "object",
+                "minProperties": 1,
+                "propertyNames": {
+                  "enum": [
+                    "objects_arrived",
+                    "robot_objects",
+                    "human_objects",
+                    "robot_share",
+                    "robot_per_hour",
+                    "target_per_hour",
+                    "interventions",
+                    "breakdowns",
+                    "recharges",
+                    "cart_swaps",
+                    "conveyor_stops",
+                    "human_minutes",
+                    "payload_margin_kg"
+                  ]
+                },
+                "additionalProperties": {
+                  "type": "object",
+                  "required": [
+                    "mean",
+                    "low",
+                    "high"
+                  ],
+                  "properties": {
+                    "mean": {
+                      "type": "number"
+                    },
+                    "low": {
+                      "type": "number"
+                    },
+                    "high": {
+                      "type": "number"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "stop_rules": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "metric",
+                    "op",
+                    "threshold",
+                    "window",
+                    "seeds_fired"
+                  ],
+                  "properties": {
+                    "metric": {
+                      "enum": [
+                        "objects_arrived",
+                        "robot_objects",
+                        "human_objects",
+                        "robot_share",
+                        "robot_per_hour",
+                        "target_per_hour",
+                        "interventions",
+                        "breakdowns",
+                        "recharges",
+                        "cart_swaps",
+                        "conveyor_stops",
+                        "human_minutes",
+                        "payload_margin_kg"
+                      ]
+                    },
+                    "op": {
+                      "enum": [
+                        "<",
+                        "<=",
+                        ">",
+                        ">="
+                      ]
+                    },
+                    "threshold": {
+                      "type": "number"
+                    },
+                    "window": {
+                      "enum": [
+                        "shift",
+                        "day",
+                        "pilot"
+                      ]
+                    },
+                    "seeds_fired": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "seed_values": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "against": {
+                "type": "object",
+                "required": [
+                  "run",
+                  "metrics"
+                ],
+                "properties": {
+                  "run": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "metrics": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "propertyNames": {
+                      "enum": [
+                        "objects_arrived",
+                        "robot_objects",
+                        "human_objects",
+                        "robot_share",
+                        "robot_per_hour",
+                        "target_per_hour",
+                        "interventions",
+                        "breakdowns",
+                        "recharges",
+                        "cart_swaps",
+                        "conveyor_stops",
+                        "human_minutes",
+                        "payload_margin_kg"
+                      ]
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "required": [
+                        "mean",
+                        "low",
+                        "high"
+                      ],
+                      "properties": {
+                        "mean": {
+                          "type": "number"
+                        },
+                        "low": {
+                          "type": "number"
+                        },
+                        "high": {
+                          "type": "number"
+                        },
+                        "lower": {
+                          "type": "number"
+                        },
+                        "higher": {
+                          "type": "number"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "forecast"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "not": {
+                "required": [
+                  "measured_inputs"
+                ]
+              }
+            }
+          }
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "$defs": {
+    "assumption": {
+      "type": "object",
+      "required": [
+        "value",
+        "low",
+        "high",
+        "assumed_by"
+      ],
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "low": {
+          "type": "number"
+        },
+        "high": {
+          "type": "number"
+        },
+        "assumed_by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
